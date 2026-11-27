@@ -122,6 +122,14 @@ impl Parser {
         if self.matches(&[TokenType::Return]) {
             return self.return_statement();
         }
+        if self.matches(&[TokenType::Assert]) {
+            let line = self.previous().line;
+            self.consume(TokenType::LParen, "Expect '(' after 'assert'.")?;
+            let condition = self.expression()?;
+            self.consume(TokenType::RParen, "Expect ')' after assertion.")?;
+            self.consume(TokenType::Semicolon, "Expect ';' after assertion.")?;
+            return Ok(Stmt::Assert { condition, line });
+        }
         if self.matches(&[TokenType::LBrace]) {
             let body = self.block()?;
             return Ok(Stmt::Block { body, locals: 0 });

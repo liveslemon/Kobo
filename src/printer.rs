@@ -17,6 +17,7 @@ pub fn statement(stmt: &Stmt, program: &Program) -> String {
     match stmt {
         Stmt::Expression(e) => format!("(expr {})", expression(e)),
         Stmt::Print(e) => format!("(print {})", expression(e)),
+        Stmt::Assert { condition, .. } => format!("(assert {})", expression(condition)),
         Stmt::Var {
             name, initialiser, ..
         } => match initialiser {

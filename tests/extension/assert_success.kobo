@@ -1,0 +1,4 @@
+assert(true);
+assert(0);
+assert("");
+assert(1 < 2);

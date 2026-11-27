@@ -95,6 +95,10 @@ pub enum Expr {
 pub enum Stmt {
     Expression(Expr),
     Print(Expr),
+    Assert {
+        condition: Expr,
+        line: usize,
+    },
     Var {
         name: Token,
         /// Absent means `nil` (spec section 3.1), but the tree records which was written.

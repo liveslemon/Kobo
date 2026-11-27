@@ -27,3 +27,11 @@ History: `src/parser.rs:142` in `d8edcc2` was just `self.or()` — no check at a
 Didn't want to guess on the test question so I tried it — commented out the `synchronise()` call in `parse()` and ran every file in `tests/phase-2/invalid/`. Most were unaffected, weirdly, since the next token after the error already happened to be a valid statement start. But `expect_expression.kobo` (`print 1 + * 2;`) hangs forever: the position never moves past the `*`, so `declaration()` keeps hitting the same `Expect expression.` error in a loop. The normal output (one error, exit 65) never happens, it just never ends.
 
 Good history here too, I actually broke this for real while testing. `src/parser.rs:425` in commit `7b093f1` was `self.current += 1;` with no guard, which panics if an error hits while sitting on EOF, like `print 1 +`. Found it by throwing unterminated input at it that wasn't in the given tests. Fixed in `4a94b9b`, lines 427-429: `if !self.at_end() { self.current += 1; }`.
+
+## CA3 build log (in progress)
+
+### 27 November — resolver and tree-walking interpreter
+
+The resolver in `src/resolver.rs:82` searches local bindings from innermost to outermost and leaves globals unresolved. That lets the interpreter use precomputed scope depths and keeps global reads dynamic. In `src/interpreter.rs:180`, logical expressions return the left value when they short-circuit, rather than converting it to a boolean; otherwise only the right operand is evaluated. So `nil or "fallback"` produces `"fallback"`, while `0 and 1` produces `1`, because zero is truthy in Kobo. The interpreter and resolver are now implemented, and the phase-3 suite passes. The assigned `assert(expression);` extension also runs on this engine and has initial golden tests.
+
+This is a dated progress entry, not the finished CA3 reflection. The compiler and VM are being committed in later milestones. I will complete the three CA3 answers and cite the actual bug/fix commits once those commits exist; I will not invent history for work that has not yet been committed.
