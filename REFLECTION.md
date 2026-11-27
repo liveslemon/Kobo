@@ -35,3 +35,7 @@ Good history here too, I actually broke this for real while testing. `src/parser
 I’ve completed the resolver and tree-walking interpreter. In `src/resolver.rs:82`, `lookup` checks local variables from the innermost scope outward, while names that aren’t local are left for runtime global lookup. I also checked how `and` and `or` behave in `src/interpreter.rs:180`: they return one of their operands, rather than always returning a boolean. For example, `nil or "fallback"` returns `"fallback"`, while `0 and 1` returns `1` because zero is truthy. The phase-3 suite passes (29/29), and the three assertion tests also pass on the interpreter.
 
 This is a progress note, not the final CA3 reflection. I still need to complete the compiler and VM milestones. For the final answers, I’ll also need to verify the commit references against the actual history and only include debugging experiences that really happened.
+
+### 27 November, evening — bytecode compiler
+
+With AI coding assistance, the compiler now translates statements and expressions into bytecode. Local-variable instructions use the slots assigned by the resolver (`src/compiler.rs:159`); the compiler does not search for names again. For branches and loops, `patch` fills in the jump destination after the target is known (`src/compiler.rs:289`). Leaving a block emits one `Pop` per local recorded by the resolver (`src/compiler.rs:283`). The VM is the next separate milestone, so results from the full working tree should not be confused with what this compiler-only commit contains.
