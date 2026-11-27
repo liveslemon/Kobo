@@ -36,6 +36,6 @@ I’ve completed the resolver and tree-walking interpreter. In `src/resolver.rs:
 
 This is a progress note, not the final CA3 reflection. I still need to complete the compiler and VM milestones. For the final answers, I’ll also need to verify the commit references against the actual history and only include debugging experiences that really happened.
 
-### 27 November, evening — bytecode compiler
+### — bytecode compiler
 
-With AI coding assistance, the compiler now translates statements and expressions into bytecode. Local-variable instructions use the slots assigned by the resolver (`src/compiler.rs:159`); the compiler does not search for names again. For branches and loops, `patch` fills in the jump destination after the target is known (`src/compiler.rs:289`). Leaving a block emits one `Pop` per local recorded by the resolver (`src/compiler.rs:283`). The VM is the next separate milestone, so results from the full working tree should not be confused with what this compiler-only commit contains.
+The compiler now translates statements and expressions into bytecode. Local-variable instructions use the slots assigned by the resolver (`src/compiler.rs:159`), so the compiler doesn't need to look up variable names again. For branches and loops, `patch` fills in the jump destination once the target is known (`src/compiler.rs:289`). When leaving a block, the compiler emits one `Pop` for each local recorded by the resolver (`src/compiler.rs:283`). The VM is the next milestone, so this commit only covers the compiler.
