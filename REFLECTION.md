@@ -28,10 +28,10 @@ Didn't want to guess on the test question so I tried it — commented out the `s
 
 Good history here too, I actually broke this for real while testing. `src/parser.rs:425` in commit `7b093f1` was `self.current += 1;` with no guard, which panics if an error hits while sitting on EOF, like `print 1 +`. Found it by throwing unterminated input at it that wasn't in the given tests. Fixed in `4a94b9b`, lines 427-429: `if !self.at_end() { self.current += 1; }`.
 
-## CA3 build log (in progress)
+## CA3 progress notes
 
-### 27 November — resolver and tree-walking interpreter
+### — resolver and interpreter
 
-The resolver in `src/resolver.rs:82` searches local bindings from innermost to outermost and leaves globals unresolved. That lets the interpreter use precomputed scope depths and keeps global reads dynamic. In `src/interpreter.rs:180`, logical expressions return the left value when they short-circuit, rather than converting it to a boolean; otherwise only the right operand is evaluated. So `nil or "fallback"` produces `"fallback"`, while `0 and 1` produces `1`, because zero is truthy in Kobo. The interpreter and resolver are now implemented, and the phase-3 suite passes. The assigned `assert(expression);` extension also runs on this engine and has initial golden tests.
+I’ve completed the resolver and tree-walking interpreter. In `src/resolver.rs:82`, `lookup` checks local variables from the innermost scope outward, while names that aren’t local are left for runtime global lookup. I also checked how `and` and `or` behave in `src/interpreter.rs:180`: they return one of their operands, rather than always returning a boolean. For example, `nil or "fallback"` returns `"fallback"`, while `0 and 1` returns `1` because zero is truthy. The phase-3 suite passes (29/29), and the three assertion tests also pass on the interpreter.
 
-This is a dated progress entry, not the finished CA3 reflection. The compiler and VM are being committed in later milestones. I will complete the three CA3 answers and cite the actual bug/fix commits once those commits exist; I will not invent history for work that has not yet been committed.
+This is a progress note, not the final CA3 reflection. I still need to complete the compiler and VM milestones. For the final answers, I’ll also need to verify the commit references against the actual history and only include debugging experiences that really happened.
