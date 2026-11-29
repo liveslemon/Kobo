@@ -52,13 +52,13 @@ If a `Pop` is missing, a local value remains on the VM stack after its block has
 
 ## Question 3: Assertion Extension
 
-The `assert` extension evaluates an expression and reports a runtime error when the result is falsey. Successful assertions allow execution to continue.
+The `assert` extension evaluates its expression once, then checks whether the result is falsey. A falsey result reports a runtime error; a truthy result lets execution continue. The tree walker evaluates the condition once in `src/interpreter.rs:91-95`, and the bytecode compiler emits the expression once before `ASSERT` in `src/compiler.rs:83-86`; the VM pops and checks that value in `src/vm.rs:135-139`.
 
 The extension is supported by both the tree-walking interpreter and the bytecode VM. The `assert` keyword is added in `src/token.rs:32,80,101`, parsed as a statement in `src/parser.rs:125-131`, and represented in the AST and printer in `src/ast.rs:98-101` and `src/printer.rs:20`. The tree-walking check is in `src/interpreter.rs:91-95`. For the bytecode path, the compiler emits `Op::Assert` in `src/compiler.rs:83-86`, the opcode is defined in `src/chunk.rs:47` and disassembled in `src/disassembler.rs:63`, and the VM checks it in `src/vm.rs:135-139`.
 
-The tests cover false and nil failures in `tests/extension/assert_false.kobo:1-3` and `tests/extension/assert_nil.kobo:1`, successful values in `tests/extension/assert_success.kobo:1-4`, and exactly-once evaluation plus block-local access in `tests/extension/assert_evaluates_once.kobo:1-11`.
+The tests cover false and nil failures in `tests/extension/assert_false.kobo:1-3` and `tests/extension/assert_nil.kobo:1`, successful values in `tests/extension/assert_success.kobo:1-4`, exactly-once evaluation and block-local access in `tests/extension/assert_evaluates_once.kobo:1-11`, and parser recovery in `tests/extension/assert_recovery.kobo:1-3`.
 
-In the bytecode path, the extra coordination is that an assertion needs an opcode as well as a compiler case and a VM case; the disassembler also needs to recognize the opcode. The tree walker can check the evaluated value directly, but the VM must preserve the same failure behavior through its instruction dispatch. The extension documentation is in `docs/extension-assert.md:1-9`. The expanded extension suite passes all four tests on both engines.
+In the bytecode path, the extra coordination is that an assertion needs an opcode as well as a compiler case and a VM case; the disassembler also needs to recognize the opcode. The tree walker can check the evaluated value directly, but the VM must preserve the same failure behavior through its instruction dispatch. The extension documentation is in `docs/extension-assert.md:1-9`. The extension tests first covered three runtime cases; adding exactly-once evaluation and block-local access made four, and the parser-recovery test brings the suite to five.
 
 ---
 
@@ -70,7 +70,7 @@ The resolver and tree-walking interpreter are complete. The resolver checks loca
 
 The interpreter also supports short-circuit evaluation for `and` and `or`, returning operands rather than booleans. This ensures that expressions produce the expected values while avoiding unnecessary evaluation of the right operand.
 
-All 29 Phase 3 tests and the three initial assertion tests pass on the interpreter.
+All 29 Phase 3 tests and the three initial assertion tests passed on the interpreter. Adding an exactly-once evaluation and block-local test expanded the assertion suite to four; the parser-recovery regression test brings it to five.
 
 ## Bytecode Compiler
 
@@ -90,8 +90,8 @@ At this stage, the published phase tests and assertion extension tests pass on b
 
 ## Assertion Edge Case
 
-The assertion tests check that expressions with side effects are evaluated only once and that assertions can use block-local variables.
+The assertion tests first covered three basic success and failure cases. An exactly-once evaluation test and block-local assertion were then added; the suite had four tests at that point. A separate parser-recovery regression test now brings the suite to five.
 
 These tests help ensure that assertions do not accidentally evaluate expressions multiple times and that they work correctly inside local scopes.
 
-All four extension tests now pass on both the interpreter and VM.
+The new parser-recovery regression currently fails: after the first parse error, `synchronise` skips the `assert` statement and misses its second diagnostic. The parser correction is the next step.
