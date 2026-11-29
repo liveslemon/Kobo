@@ -94,4 +94,4 @@ The assertion tests first covered three basic success and failure cases. An exac
 
 These tests help ensure that assertions do not accidentally evaluate expressions multiple times and that they work correctly inside local scopes.
 
-The new parser-recovery regression currently fails: after the first parse error, `synchronise` skips the `assert` statement and misses its second diagnostic. The parser correction is the next step.
+The parser-recovery regression exposed that `synchronise` did not recognize `assert` as a statement start. After an earlier parse error, it skipped the malformed assertion and missed its diagnostic. Adding `TokenType::Assert` to the recovery keywords fixes that case; all five extension tests now pass on both engines.

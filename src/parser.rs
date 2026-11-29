@@ -445,7 +445,8 @@ impl Parser {
                 | TokenType::If
                 | TokenType::While
                 | TokenType::Print
-                | TokenType::Return => return,
+                | TokenType::Return
+                | TokenType::Assert => return,
                 _ => {}
             }
             self.current += 1;
