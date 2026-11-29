@@ -1,0 +1,11 @@
+var calls = 0;
+fun mark() {
+  calls = calls + 1;
+  return true;
+}
+assert(mark());
+{
+  var local = "truthy";
+  assert(local);
+}
+print calls; // expect: 1

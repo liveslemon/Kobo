@@ -43,3 +43,7 @@ The compiler now translates statements and expressions into bytecode. Local-vari
 ### 29 November — virtual machine
 
 With AI coding assistance, the VM now executes compiled chunks on a value stack. The dispatch loop in `src/vm.rs:47` handles the instructions, while `call` at `src/vm.rs:163` sets up function frames. The `ASSERT` instruction also reports failures through the VM's runtime-error path (`src/vm.rs:135`). At this checkpoint, the published phase suites pass on both engines, and the assertion extension tests pass on both engines. This progress note is separate from the final CA3 reflection questions, which still need personal answers and genuine history references.
+
+### 29 November — assertion edge case
+
+The extension suite now includes a side-effect check: a function increments a counter, then `assert` calls it and the test checks that the counter increased only once. The same test also asserts a block-local value. The expanded extension suite passes 4/4 on both the interpreter and the VM.
