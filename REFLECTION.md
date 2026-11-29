@@ -39,3 +39,7 @@ This is a progress note, not the final CA3 reflection. I still need to complete 
 ### — bytecode compiler
 
 The compiler now translates statements and expressions into bytecode. Local-variable instructions use the slots assigned by the resolver (`src/compiler.rs:159`), so the compiler doesn't need to look up variable names again. For branches and loops, `patch` fills in the jump destination once the target is known (`src/compiler.rs:289`). When leaving a block, the compiler emits one `Pop` for each local recorded by the resolver (`src/compiler.rs:283`). The VM is the next milestone, so this commit only covers the compiler.
+
+### 29 November — virtual machine
+
+With AI coding assistance, the VM now executes compiled chunks on a value stack. The dispatch loop in `src/vm.rs:47` handles the instructions, while `call` at `src/vm.rs:163` sets up function frames. The `ASSERT` instruction also reports failures through the VM's runtime-error path (`src/vm.rs:135`). At this checkpoint, the published phase suites pass on both engines, and the assertion extension tests pass on both engines. This progress note is separate from the final CA3 reflection questions, which still need personal answers and genuine history references.
