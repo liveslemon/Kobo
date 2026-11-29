@@ -60,6 +60,8 @@ The tests cover false and nil failures in `tests/extension/assert_false.kobo:1-3
 
 In the bytecode path, the extra coordination is that an assertion needs an opcode as well as a compiler case and a VM case; the disassembler also needs to recognize the opcode. The tree walker can check the evaluated value directly, but the VM must preserve the same failure behavior through its instruction dispatch. The extension documentation is in `docs/extension-assert.md:1-9`. The extension tests first covered three runtime cases; adding exactly-once evaluation and block-local access made four, and the parser-recovery test brings the suite to five.
 
+The parser-recovery test exposed a real CA3 issue: `synchronise` skipped an `assert` statement after an earlier parse error, so the malformed assertion's own diagnostic was missed. The failing regression was committed in `7ddf4ca`; at that point, `src/parser.rs:448` ended the recovery list with `| TokenType::Return => return,`. The test failed because the second expected error was absent. In fix commit `0e8831d`, `src/parser.rs:448-449` became `| TokenType::Return` followed by `| TokenType::Assert => return,`. The regression now passes on both engines.
+
 ---
 
 # CA3 Progress Notes
