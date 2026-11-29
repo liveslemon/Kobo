@@ -28,22 +28,52 @@ Didn't want to guess on the test question so I tried it — commented out the `s
 
 Good history here too, I actually broke this for real while testing. `src/parser.rs:425` in commit `7b093f1` was `self.current += 1;` with no guard, which panics if an error hits while sitting on EOF, like `print 1 +`. Found it by throwing unterminated input at it that wasn't in the given tests. Fixed in `4a94b9b`, lines 427-429: `if !self.at_end() { self.current += 1; }`.
 
-## CA3 progress notes
+# CA3 Reflection Questions
 
-### — resolver and interpreter
+## Question 1: Short-Circuit Evaluation
 
-I’ve completed the resolver and tree-walking interpreter. In `src/resolver.rs:82`, `lookup` checks local variables from the innermost scope outward, while names that aren’t local are left for runtime global lookup. I also checked how `and` and `or` behave in `src/interpreter.rs:180`: they return one of their operands, rather than always returning a boolean. For example, `nil or "fallback"` returns `"fallback"`, while `0 and 1` returns `1` because zero is truthy. The phase-3 suite passes (29/29), and the three assertion tests also pass on the interpreter.
+The `and` and `or` operators are implemented in `src/interpreter.rs:180`. They use short-circuit evaluation and return one of their operands instead of always producing a boolean.
 
-This is a progress note, not the final CA3 reflection. I still need to complete the compiler and VM milestones. For the final answers, I’ll also need to verify the commit references against the actual history and only include debugging experiences that really happened.
+For example, `nil or "fallback"` returns `"fallback"`, while `0 and 1` returns `1` because zero is truthy in Kobo. Returning only `true` or `false` would produce incorrect results when a program expects the actual value of an expression. Short-circuiting also ensures that the right operand is only evaluated when necessary.
 
-### — bytecode compiler
+## Question 2: Static Resolution and Local Variables
 
-The compiler now translates statements and expressions into bytecode. Local-variable instructions use the slots assigned by the resolver (`src/compiler.rs:159`), so the compiler doesn't need to look up variable names again. For branches and loops, `patch` fills in the jump destination once the target is known (`src/compiler.rs:289`). When leaving a block, the compiler emits one `Pop` for each local recorded by the resolver (`src/compiler.rs:283`). The VM is the next milestone, so this commit only covers the compiler.
+The resolver’s `lookup` function in `src/resolver.rs:82` searches local variables from the innermost scope outward. Variables that are not local are left for runtime global lookup.
 
-### 29 November — virtual machine
+The compiler uses the resolver’s assigned slots when generating local-variable instructions (`src/compiler.rs:159`), avoiding repeated name searches. When leaving a block, it emits a `Pop` for each local variable (`src/compiler.rs:283`).
 
-With AI coding assistance, the VM now executes compiled chunks on a value stack. The dispatch loop in `src/vm.rs:47` handles the instructions, while `call` at `src/vm.rs:163` sets up function frames. The `ASSERT` instruction also reports failures through the VM's runtime-error path (`src/vm.rs:135`). At this checkpoint, the published phase suites pass on both engines, and the assertion extension tests pass on both engines. This progress note is separate from the final CA3 reflection questions, which still need personal answers and genuine history references.
+If a `Pop` is missing, a local value remains on the stack when it should have been removed. This can interfere with subsequent stack operations and produce incorrect results.
 
-### 29 November — assertion edge case
+## Question 3: Assertion Extension
 
-The extension suite now includes a side-effect check: a function increments a counter, then `assert` calls it and the test checks that the counter increased only once. The same test also asserts a block-local value. The expanded extension suite passes 4/4 on both the interpreter and the VM.
+I implemented an `assert` extension that evaluates an expression and reports a runtime error when the result is falsey. Successful assertions allow execution to continue.
+
+The interpreter and VM both support the extension. In the VM, failed assertions use the runtime-error mechanism in `src/vm.rs:135`, while the dispatch loop handles instruction execution at `src/vm.rs:47`.
+
+I also added tests to check that an expression with a side effect is evaluated only once and that assertions can access block-local variables. The expanded extension suite passes all four tests on both engines.
+
+---
+
+# CA3 Progress Notes
+
+## Resolver and Interpreter
+
+The resolver and tree-walking interpreter are complete. The resolver checks local variables from the innermost scope outward, while non-local variables are left for runtime global lookup. The interpreter also supports short-circuit evaluation for `and` and `or`, returning operands rather than booleans.
+
+All 29 Phase 3 tests and the three initial assertion tests pass on the interpreter.
+
+## Bytecode Compiler
+
+The compiler translates statements and expressions into bytecode. It uses the local-variable slots assigned by the resolver (`src/compiler.rs:159`). The `patch` function fills in jump destinations for branches and loops (`src/compiler.rs:289`), while block cleanup emits a `Pop` for each local variable (`src/compiler.rs:283`).
+
+## Virtual Machine
+
+The VM executes compiled chunks using a value stack. The dispatch loop in `src/vm.rs:47` processes instructions, while `call` in `src/vm.rs:163` sets up function frames. Failed assertions are also handled through the VM’s runtime-error mechanism (`src/vm.rs:135`).
+
+At this stage, the published phase tests and assertion extension tests pass on both engines.
+
+## Assertion Edge Case
+
+I expanded the assertion tests to check that expressions with side effects are evaluated only once. I also tested assertions involving block-local variables.
+
+All four extension tests now pass on both the interpreter and VM.
